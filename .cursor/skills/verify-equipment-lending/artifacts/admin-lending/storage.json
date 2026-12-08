@@ -1,0 +1,23 @@
+[
+  {
+    "id": "res-1796697837791-uvcshw",
+    "equipmentId": "projector-01",
+    "name": "Verify Today",
+    "borrowDate": "2026-12-08",
+    "returnDate": "2026-12-08"
+  },
+  {
+    "id": "res-1796697877883-qvc7tq",
+    "equipmentId": "notebook-02",
+    "name": "Verify Tomorrow",
+    "borrowDate": "2026-12-08",
+    "returnDate": "2026-12-09"
+  },
+  {
+    "id": "res-1796697926626-vlsivb",
+    "equipmentId": "camera-01",
+    "name": "Verify Later",
+    "borrowDate": "2026-12-10",
+    "returnDate": "2026-12-10"
+  }
+]

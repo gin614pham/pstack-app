@@ -1,0 +1,10 @@
+feature: catalog-availability
+url: http://127.0.0.1:8893/index.html
+doctor: PASS
+
+cleared storage, dates 2026-12-08/2026-12-08
+summary: 19/19 trống trong khoảng đã chọn
+counts: Máy tính xách tay 10/10, Máy chiếu 3/3, Máy ảnh 2/2, Micro hội nghị 4/4
+Laptop chip left only Máy tính xách tay; Tất cả restored all four groups
+
+PASS

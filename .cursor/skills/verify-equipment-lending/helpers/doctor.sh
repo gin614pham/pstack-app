@@ -36,5 +36,21 @@ if ! grep -q "<title>Đặt trước thiết bị</title>" <<<"$body"; then
   echo "doctor FAIL: unexpected page body on port $PORT" >&2
   exit 1
 fi
+if ! grep -q 'src="notice.js"' <<<"$body"; then
+  echo "doctor FAIL: index.html does not load notice.js on port $PORT" >&2
+  exit 1
+fi
 
-echo "doctor PASS pid=$pid port=$PORT url=http://127.0.0.1:${PORT}/index.html"
+admin="$(curl -fsS "http://127.0.0.1:${PORT}/admin.html" || true)"
+if ! grep -q "<title>貸し出し中の備品</title>" <<<"$admin"; then
+  echo "doctor FAIL: admin list page missing on port $PORT" >&2
+  exit 1
+fi
+
+notice="$(curl -fsS "http://127.0.0.1:${PORT}/notice.js" || true)"
+if ! grep -q "Nhắc ngày trả" <<<"$notice"; then
+  echo "doctor FAIL: return notice script missing on port $PORT" >&2
+  exit 1
+fi
+
+echo "doctor PASS pid=$pid port=$PORT url=http://127.0.0.1:${PORT}/index.html admin=http://127.0.0.1:${PORT}/admin.html"

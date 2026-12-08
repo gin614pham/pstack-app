@@ -1,0 +1,15 @@
+feature: admin-lending
+url: http://127.0.0.1:8893/admin.html
+doctor: PASS
+
+empty after clear: 貸し出し中の備品はありません
+booked via /index.html:
+  projector-01 Verify Today 2026-12-08/2026-12-08
+  notebook-02 Verify Tomorrow 2026-12-08/2026-12-09
+  camera-01 Verify Later 2026-12-10/2026-12-10
+list rows, return date ascending:
+  Máy chiếu #01 / Verify Today / 08/12/2026
+  Máy tính xách tay #02 / Verify Tomorrow / 09/12/2026
+Verify Later absent
+
+PASS
