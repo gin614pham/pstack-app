@@ -1,0 +1,37 @@
+[
+  {
+    "id": "res-1733612345678-k3f9ab",
+    "equipmentId": "notebook-01",
+    "name": "Nguyễn Văn A",
+    "borrowDate": "2026-12-08",
+    "returnDate": "2026-12-09"
+  },
+  {
+    "id": "res-1733612345701-n03due",
+    "equipmentId": "notebook-03",
+    "name": "Lê Văn C",
+    "borrowDate": "2026-12-08",
+    "returnDate": "2026-12-09"
+  },
+  {
+    "id": "res-1733612345999-m8q2cd",
+    "equipmentId": "projector-02",
+    "name": "Trần Thị B",
+    "borrowDate": "2026-12-07",
+    "returnDate": "2026-12-07"
+  },
+  {
+    "id": "res-1733612346001-camtdy",
+    "equipmentId": "camera-01",
+    "name": "Phạm Thị D",
+    "borrowDate": "2026-12-08",
+    "returnDate": "2026-12-08"
+  },
+  {
+    "id": "res-1733612346002-miclat",
+    "equipmentId": "mic-04",
+    "name": "Ngô Văn E",
+    "borrowDate": "2026-12-09",
+    "returnDate": "2026-12-10"
+  }
+]
