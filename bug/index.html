@@ -65,7 +65,7 @@ function isBusy(item, day) {
 }
 
 function overlaps(item, start, end) {
-  return reservations.some((r) => r.item === item && start <= r.end && r.start <= end);
+  return reservations.some((r) => r.item === item && start <= new Date(r.end) && new Date(r.start) <= end);
 }
 
 function render() {
