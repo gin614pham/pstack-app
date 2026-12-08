@@ -1,0 +1,215 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>貸し出し中の備品</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;600;700&family=IBM+Plex+Sans:wght@400;500;600&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg: #eef2f0;
+      --surface: #ffffff;
+      --ink: #1a2a24;
+      --muted: #5a6d65;
+      --line: #c9d5ce;
+      --brand: #1f6b4a;
+      --radius: 14px;
+      --shadow: 0 12px 40px rgba(26, 42, 36, 0.08);
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      font-family: "IBM Plex Sans", "Be Vietnam Pro", sans-serif;
+      color: var(--ink);
+      background:
+        radial-gradient(ellipse 80% 50% at 10% -10%, #d5ebe0 0%, transparent 55%),
+        radial-gradient(ellipse 60% 40% at 100% 0%, #dce6ef 0%, transparent 50%),
+        var(--bg);
+    }
+
+    .shell {
+      width: min(1120px, calc(100% - 2rem));
+      margin: 0 auto;
+      padding: 2rem 0 3.5rem;
+    }
+
+    header {
+      display: grid;
+      gap: 0.55rem;
+      margin-bottom: 1.75rem;
+    }
+
+    .eyebrow {
+      font-size: 0.78rem;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: var(--brand);
+      font-weight: 700;
+    }
+
+    h1 {
+      margin: 0;
+      font-family: "Be Vietnam Pro", sans-serif;
+      font-size: clamp(1.6rem, 3vw, 2.1rem);
+      font-weight: 700;
+      letter-spacing: -0.02em;
+    }
+
+    .lede {
+      margin: 0;
+      max-width: 42rem;
+      color: var(--muted);
+      line-height: 1.55;
+    }
+
+    .panel {
+      background: var(--surface);
+      border: 1px solid var(--line);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+    }
+
+    .panel-body {
+      padding: 1.15rem;
+      overflow-x: auto;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.88rem;
+    }
+
+    th, td {
+      text-align: left;
+      padding: 0.7rem 0.55rem;
+      border-bottom: 1px solid var(--line);
+      vertical-align: top;
+    }
+
+    th {
+      color: var(--muted);
+      font-weight: 600;
+      font-size: 0.78rem;
+      letter-spacing: 0.04em;
+      white-space: nowrap;
+    }
+
+    .empty {
+      margin: 0;
+      color: var(--muted);
+      font-size: 0.9rem;
+    }
+  </style>
+</head>
+<body>
+  <div class="shell">
+    <header>
+      <div class="eyebrow">総務</div>
+      <h1>貸し出し中の備品</h1>
+      <p class="lede">この一覧は、今日貸し出している備品です。</p>
+    </header>
+    <section class="panel">
+      <div class="panel-body" id="lending-view"></div>
+    </section>
+  </div>
+  <script>
+    const STORAGE_KEY = "pstack.equipment.reservations.v1";
+
+    const TYPE_META = {
+      notebook: { label: "Máy tính xách tay", count: 10 },
+      projector: { label: "Máy chiếu", count: 3 },
+      camera: { label: "Máy ảnh", count: 2 },
+      mic: { label: "Micro hội nghị", count: 4 },
+    };
+
+    const labelsById = new Map(
+      Object.entries(TYPE_META).flatMap(([type, meta]) =>
+        Array.from({ length: meta.count }, (_, i) => {
+          const n = String(i + 1).padStart(2, "0");
+          return [`${type}-${n}`, `${meta.label} #${n}`];
+        })
+      )
+    );
+
+    function readReservations() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (!raw) return [];
+        const parsed = JSON.parse(raw);
+        if (!Array.isArray(parsed)) return [];
+        return parsed.filter(
+          (item) =>
+            item &&
+            typeof item.id === "string" &&
+            typeof item.equipmentId === "string" &&
+            typeof item.name === "string" &&
+            typeof item.borrowDate === "string" &&
+            typeof item.returnDate === "string"
+        );
+      } catch {
+        return [];
+      }
+    }
+
+    function todayIso() {
+      const now = new Date();
+      const y = now.getFullYear();
+      const m = String(now.getMonth() + 1).padStart(2, "0");
+      const d = String(now.getDate()).padStart(2, "0");
+      return `${y}-${m}-${d}`;
+    }
+
+    function formatDate(iso) {
+      const [y, m, d] = iso.split("-");
+      return `${d}/${m}/${y}`;
+    }
+
+    function equipmentLabel(equipmentId) {
+      return labelsById.get(equipmentId) || equipmentId;
+    }
+
+    function lendingOn(reservations, today) {
+      return reservations
+        .filter((item) => item.borrowDate <= today && today <= item.returnDate)
+        .sort((a, b) => (a.returnDate < b.returnDate ? -1 : a.returnDate > b.returnDate ? 1 : 0))
+        .map((item) => ({
+          equipmentLabel: equipmentLabel(item.equipmentId),
+          name: item.name,
+          returnDateDisplay: formatDate(item.returnDate),
+        }));
+    }
+
+    function escapeHtml(value) {
+      return String(value)
+        .replaceAll("&", "&amp;")
+        .replaceAll("<", "&lt;")
+        .replaceAll(">", "&gt;")
+        .replaceAll('"', "&quot;");
+    }
+
+    function render(rows) {
+      const view = document.getElementById("lending-view");
+      if (!rows.length) {
+        view.innerHTML = '<p class="empty">貸し出し中の備品はありません</p>';
+        return;
+      }
+      const body = rows
+        .map(
+          (row) =>
+            `<tr><td>${escapeHtml(row.equipmentLabel)}</td><td>${escapeHtml(row.name)}</td><td>${escapeHtml(row.returnDateDisplay)}</td></tr>`
+        )
+        .join("");
+      view.innerHTML =
+        `<table><thead><tr><th>備品</th><th>借りている人</th><th>返す日</th></tr></thead><tbody>${body}</tbody></table>`;
+    }
+
+    render(lendingOn(readReservations(), todayIso()));
+  </script>
+</body>
+</html>
