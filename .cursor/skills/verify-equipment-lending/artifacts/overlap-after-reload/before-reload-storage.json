@@ -1,1 +1,9 @@
-[{"id":"res-1796364973560-wshhyi","equipmentId":"notebook-01","name":"Verify Seed","borrowDate":"2026-12-04","returnDate":"2026-12-04"}]
+[
+  {
+    "id": "res-1796698096127-u4bq6u",
+    "equipmentId": "notebook-01",
+    "name": "Verify Seed",
+    "borrowDate": "2026-12-08",
+    "returnDate": "2026-12-08"
+  }
+]

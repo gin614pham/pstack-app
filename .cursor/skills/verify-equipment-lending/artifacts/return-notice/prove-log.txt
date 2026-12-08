@@ -1,0 +1,14 @@
+feature: return-notice
+url: http://127.0.0.1:8893/index.html
+doctor: PASS
+
+return today (projector-01 Verify Today): region Nhắc ngày trả absent
+return tomorrow via Đặt trước (notebook-02 Verify Tomorrow): region above the title
+  Ngày mai phải trả: Máy tính xách tay #02 — Verify Tomorrow
+  class notice-due, background rgb(255, 241, 232)
+day-after-tomorrow booking (camera-01 Verify Later) added no extra line
+overdue seeded (form min is today): projector-02 Verify Overdue 2026-12-07
+  Đã quá hạn trả: Máy chiếu #02 — Verify Overdue
+  class notice-overdue, background rgb(248, 234, 234)
+
+PASS

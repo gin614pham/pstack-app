@@ -1,12 +1,13 @@
 feature: reserve
-url: http://127.0.0.1:8891/index.html
+url: http://127.0.0.1:8893/index.html
 doctor: PASS
 
-clear storage → empty list
-fill Verify User A + 2026-12-04/2026-12-04
+clear storage → Chưa có đặt trước nào
+fill Verify User A + 2026-12-08/2026-12-08
 click Đặt trước on notebook-01
 msg: Đã đặt trước Máy tính xách tay #01 cho Verify User A.
 count: 1 đặt trước
+card: Đã đặt and disabled Không khả dụng
 storage: 1 row Verify User A / notebook-01
 
 PASS

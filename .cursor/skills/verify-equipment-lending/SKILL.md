@@ -1,13 +1,17 @@
 ---
 name: verify-equipment-lending
-description: Verify the company equipment lending web UI in app/ (static HTML). Use when proving reservation booking, overlap rejection, or persistence after reload for the employee reservation screen.
+description: Verify the company equipment lending web UI in app/ (static HTML). Use when proving reservation booking, overlap rejection, persistence after reload, the general-affairs lending list, or return-day notices.
 ---
 
 # Verify equipment lending
 
-Primary surface: the employee reservation web UI at `app/index.html`. No CLI, no API server, no admin list, and no return-day notifications exist yet.
+Surfaces, all static files under `app/` on one local server:
 
-Other surfaces noted but not driven by this skill: future somu list and notification flows from `requirements.md`.
+- Employee reservation at `app/index.html`.
+- General-affairs lending list at `app/admin.html` (reads the same `localStorage` key; no writes).
+- Return-day notices from `app/notice.js`, loaded at the end of `app/index.html`.
+
+No CLI and no API server.
 
 ## Launch
 
@@ -22,7 +26,7 @@ export VERIFY_PORT VERIFY_RUN_ID
 
 Agent tip: run `python3 -m http.server "$VERIFY_PORT" --bind 127.0.0.1 --directory app` with `block_until_ms: 0`, then write the listen PID into `.cursor/skills/verify-equipment-lending/.run/server.pid` and matching `meta.env`, or call `serve.sh` from that same persistent shell.
 
-Ready when `curl -fsS "http://127.0.0.1:${VERIFY_PORT}/index.html"` returns HTML containing `<title>Đặt trước thiết bị</title>`.
+Ready when `curl -fsS "http://127.0.0.1:${VERIFY_PORT}/index.html"` returns HTML containing `<title>Đặt trước thiết bị</title>`. The same origin also serves `/admin.html` and `/notice.js`.
 
 `serve.sh` prints the URL and writes the PID to `.cursor/skills/verify-equipment-lending/.run/server.pid`.
 
@@ -40,7 +44,7 @@ Isolation: each run owns one port. Prefer a free `VERIFY_PORT` (default `8891`).
 .cursor/skills/verify-equipment-lending/helpers/doctor.sh
 ```
 
-Pass means: PID file points at a live process, that process listens on `VERIFY_PORT`, and `/index.html` returns the expected title. Fail means stop and relaunch. Never drive a page that doctor rejects.
+Pass means: PID file points at a live process, that process listens on `VERIFY_PORT`, `/index.html` returns `<title>Đặt trước thiết bị</title>` and loads `notice.js`, `/admin.html` returns `<title>貸し出し中の備品</title>`, and `/notice.js` contains `Nhắc ngày trả`. Fail means stop and relaunch. Never drive a page that doctor rejects.
 
 ## Drive
 
@@ -59,6 +63,12 @@ Stable handles:
 | Saved list | `#reservations-view` |
 | Count | `#reservation-count` |
 | Storage | `localStorage["pstack.equipment.reservations.v1"]` |
+| Somu list | `/admin.html`, heading `貸し出し中の備品`, `#lending-view` |
+| Empty lending | text `貸し出し中の備品はありません` |
+| Lending columns | `備品`, `借りている人`, `返す日` |
+| Return notices | region `Nhắc ngày trả` (`.return-notices`), inserted as the first child of `.shell` |
+| Due tomorrow | text `Ngày mai phải trả` |
+| Overdue | text `Đã quá hạn trả` |
 
 Before every proof run, clear fixture storage on the verification origin:
 
